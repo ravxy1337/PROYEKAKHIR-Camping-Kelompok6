@@ -14,10 +14,10 @@
             <x-ikon nama="unduh" kelas="h-4 w-4 text-[#14532D]" />
             Export Excel (.xlsx)
         </a>
-        <button type="button" onclick="window.print()" class="tombol-garis w-full sm:w-auto">
+        <a href="{{ route('admin.laporan.cetak', request()->only(['tanggal_mulai', 'tanggal_akhir', 'status_sewa'])) }}" target="_blank" rel="noopener" class="tombol-garis w-full sm:w-auto">
             <x-ikon nama="laporan" kelas="h-4 w-4" />
             Cetak Laporan
-        </button>
+        </a>
     </div>
 </div>
 

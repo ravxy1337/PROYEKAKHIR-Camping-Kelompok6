@@ -37,10 +37,10 @@
     @endphp
 
     {{-- Latar gelap sidebar mobile --}}
-    <div id="latar-sidebar" class="fixed inset-0 z-40 hidden bg-zinc-950/40 backdrop-blur-xs lg:hidden" onclick="alihkanSidebar()"></div>
+    <div id="latar-sidebar" class="fixed inset-0 z-40 hidden bg-zinc-950/40 backdrop-blur-xs print:hidden lg:hidden" onclick="alihkanSidebar()"></div>
 
     {{-- Sidebar kiri minimalist netral --}}
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-zinc-200 bg-[#FAFAFA] transition-transform duration-200 lg:translate-x-0">
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-zinc-200 bg-[#FAFAFA] transition-transform duration-200 print:hidden lg:translate-x-0">
         <div class="flex h-14 items-center justify-between border-b border-zinc-200 px-5">
             <a href="{{ route('beranda') }}"><x-merek /></a>
             <button type="button" class="rounded-lg p-1 text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-900 lg:hidden" onclick="alihkanSidebar()" aria-label="Tutup menu">
@@ -120,9 +120,9 @@
     </aside>
 
     {{-- Area konten utama --}}
-    <div class="lg:pl-64">
+    <div class="print:pl-0 lg:pl-64">
         {{-- Topbar tunggal tanpa duplikasi judul di body --}}
-        <header class="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-zinc-200 bg-white/95 px-4 backdrop-blur-sm sm:px-8">
+        <header class="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-zinc-200 bg-white/95 px-4 backdrop-blur-sm print:hidden sm:px-8">
             <button type="button" class="-ml-1 rounded-lg p-1.5 text-zinc-600 hover:bg-zinc-100 lg:hidden" onclick="alihkanSidebar()" aria-label="Buka menu">
                 <x-ikon nama="menu" kelas="h-5 w-5" />
             </button>
@@ -156,7 +156,7 @@
             $jumlahUnitKeranjangDashboard = \App\Http\Controllers\KeranjangController::totalUnit();
         @endphp
         {{-- Navigasi cepat pelanggan untuk mobile Android --}}
-        <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 backdrop-blur-md lg:hidden" aria-label="Navigasi Pelanggan Mobile">
+        <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 backdrop-blur-md print:hidden lg:hidden" aria-label="Navigasi Pelanggan Mobile">
             <div class="grid grid-cols-3">
                 <a href="{{ route('beranda') }}#katalog" class="flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium text-zinc-500 transition hover:text-[#14532D]">
                     <x-ikon nama="katalog" kelas="h-5 w-5" />

@@ -214,7 +214,33 @@ class EkspansiFiturTransaksiTest extends TestCase
         $this->assertStringStartsWith('data:image/', $penyewaan->foto_ktp_jaminan);
         $this->assertStringStartsWith('data:image/', $penyewaan->settlement_proof);
 
-        // Struk cetak menampilkan kedua bukti & nama petugas pemroses
+        // Selama status masih sedang_disewa, tombol dan halaman cetak struk belum tersedia
+        $this->actingAs($this->admin)
+            ->get(route('petugas.verifikasi.detail', $penyewaan))
+            ->assertOk()
+            ->assertDontSee('Cetak Struk');
+
+        $this->actingAs($this->admin)
+            ->get(route('petugas.verifikasi.struk', $penyewaan))
+            ->assertRedirect(route('petugas.verifikasi.detail', $penyewaan))
+            ->assertSessionHas('galat');
+
+        // Selesaikan pengembalian alat agar status menjadi selesai
+        $this->actingAs($this->petugas)
+            ->patch(route('petugas.verifikasi.pengembalian', $penyewaan), [
+                'persen_kerusakan' => 0,
+                'catatan_kondisi' => 'Alat lengkap dan bersih',
+            ])
+            ->assertRedirect(route('petugas.verifikasi.detail', $penyewaan));
+
+        $this->assertSame('selesai', $penyewaan->fresh()->status_sewa);
+
+        // Setelah selesai, tombol cetak muncul dan struk menampilkan kedua bukti & nama petugas pemroses
+        $this->actingAs($this->admin)
+            ->get(route('petugas.verifikasi.detail', $penyewaan))
+            ->assertOk()
+            ->assertSee('Cetak Struk');
+
         $this->actingAs($this->admin)
             ->get(route('petugas.verifikasi.struk', $penyewaan))
             ->assertOk()
@@ -401,5 +427,90 @@ class EkspansiFiturTransaksiTest extends TestCase
         } finally {
             @unlink($tempFile);
         }
+    }
+
+    public function test_admin_dapat_mencetak_halaman_laporan_semua_transaksi_tanpa_sidebar_dashboard(): void
+    {
+        $metodeTunai = PaymentMethod::where('type', 'cash')->firstOrFail();
+
+        $sewaAktif = Penyewaan::create([
+            'kode_booking' => 'CMP-CETAK-001',
+            'user_id' => $this->pelanggan->id,
+            'payment_method_id' => $metodeTunai->id,
+            'tanggal_sewa' => now()->addDays(1)->toDateString(),
+            'tanggal_kembali' => now()->addDays(3)->toDateString(),
+            'tipe_pembayaran' => 'lunas',
+            'payment_type' => 'full',
+            'payment_status' => 'paid',
+            'total_harga' => 150000,
+            'jumlah_dibayar' => 150000,
+            'dp_amount' => 0,
+            'remaining_amount' => 0,
+            'status_sewa' => 'sedang_disewa',
+            'is_offline' => true,
+            'status_jaminan_ktp' => 'ditahan_di_toko',
+        ]);
+
+        $sewaAktif->detailPenyewaan()->create([
+            'alat_id' => $this->alatTenda->id,
+            'jumlah' => 1,
+            'harga_satuan' => 50000,
+            'subtotal' => 100000,
+        ]);
+
+        $sewaSelesai = Penyewaan::create([
+            'kode_booking' => 'CMP-CETAK-002',
+            'user_id' => $this->pelanggan->id,
+            'payment_method_id' => $metodeTunai->id,
+            'tanggal_sewa' => now()->addDays(4)->toDateString(),
+            'tanggal_kembali' => now()->addDays(5)->toDateString(),
+            'tipe_pembayaran' => 'lunas',
+            'payment_type' => 'full',
+            'payment_status' => 'paid',
+            'total_harga' => 40000,
+            'jumlah_dibayar' => 40000,
+            'dp_amount' => 0,
+            'remaining_amount' => 0,
+            'status_sewa' => 'selesai',
+            'is_offline' => false,
+            'status_jaminan_ktp' => 'dikembalikan',
+        ]);
+
+        $sewaSelesai->detailPenyewaan()->create([
+            'alat_id' => $this->alatKompor->id,
+            'jumlah' => 2,
+            'harga_satuan' => 20000,
+            'subtotal' => 40000,
+        ]);
+
+        // Petugas ditolak mengakses halaman cetak laporan admin
+        $this->actingAs($this->petugas)
+            ->get(route('admin.laporan.cetak'))
+            ->assertForbidden();
+
+        // Tombol Cetak Laporan pada halaman laporan mengarah ke route cetak khusus
+        $this->actingAs($this->admin)
+            ->get(route('admin.laporan.index'))
+            ->assertOk()
+            ->assertSee(route('admin.laporan.cetak'), false);
+
+        // Halaman cetak menampilkan seluruh transaksi tanpa chrome sidebar dashboard
+        $this->actingAs($this->admin)
+            ->get(route('admin.laporan.cetak'))
+            ->assertOk()
+            ->assertDontSee('id="sidebar"', false)
+            ->assertSee('Laporan Transaksi Penyewaan Alat Camping')
+            ->assertSee('CMP-CETAK-001')
+            ->assertSee('CMP-CETAK-002')
+            ->assertSee('Budi Santoso')
+            ->assertSee('Tenda Dome 4P (1x)')
+            ->assertSee('Kompor Portable (2x)');
+
+        // Filter status pada halaman cetak hanya menampilkan status yang dipilih
+        $this->actingAs($this->admin)
+            ->get(route('admin.laporan.cetak', ['status_sewa' => 'selesai']))
+            ->assertOk()
+            ->assertSee('CMP-CETAK-002')
+            ->assertDontSee('CMP-CETAK-001');
     }
 }

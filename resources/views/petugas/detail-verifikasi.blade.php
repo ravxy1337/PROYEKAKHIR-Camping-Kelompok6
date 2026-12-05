@@ -44,10 +44,12 @@
                     Input Pelunasan DP
                 </button>
             @endif
-            <a href="{{ route('petugas.verifikasi.struk', $penyewaan) }}" target="_blank" class="tombol-garis px-3.5 py-1.5 text-xs">
-                <x-ikon nama="laporan" kelas="h-3.5 w-3.5" />
-                Cetak Struk
-            </a>
+            @if ($penyewaan->status_sewa === 'selesai')
+                <a href="{{ route('petugas.verifikasi.struk', $penyewaan) }}" target="_blank" class="tombol-garis px-3.5 py-1.5 text-xs">
+                    <x-ikon nama="laporan" kelas="h-3.5 w-3.5" />
+                    Cetak Struk
+                </a>
+            @endif
         </div>
     </div>
 

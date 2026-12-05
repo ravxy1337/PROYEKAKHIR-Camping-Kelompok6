@@ -320,6 +320,14 @@ class ValidasiDpDanKeranjangMultiKategoriTest extends TestCase
             ->assertSee('Tenda Dome 4P')
             ->assertSee('Kompor Portable');
 
+        // Struk belum dapat diakses saat status masih menunggu_acc
+        $this->actingAs($this->petugas)
+            ->get(route('petugas.verifikasi.struk', $penyewaan))
+            ->assertRedirect(route('petugas.verifikasi.detail', $penyewaan))
+            ->assertSessionHas('galat');
+
+        $penyewaan->update(['status_sewa' => 'selesai']);
+
         $this->actingAs($this->petugas)
             ->get(route('petugas.verifikasi.struk', $penyewaan))
             ->assertOk()

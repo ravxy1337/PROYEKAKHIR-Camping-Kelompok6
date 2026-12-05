@@ -150,9 +150,14 @@ class VerifikasiPetugasController extends Controller
         return back()->with('sukses', 'Pelunasan DP berhasil dicatat. Status pembayaran transaksi kini Lunas.');
     }
 
-    // Tampilkan halaman struk cetak transaksi lengkap (termasuk bukti DP & pelunasan)
-    public function cetakStruk(Penyewaan $penyewaan): View
+    // Tampilkan halaman struk cetak transaksi lengkap setelah transaksi selesai
+    public function cetakStruk(Penyewaan $penyewaan): View|RedirectResponse
     {
+        if ($penyewaan->status_sewa !== 'selesai') {
+            return redirect()->route('petugas.verifikasi.detail', $penyewaan)
+                ->with('galat', 'Struk hanya dapat dicetak setelah transaksi penyewaan selesai.');
+        }
+
         $penyewaan->load(['pelanggan', 'petugas', 'detailPenyewaan.alat.kategori', 'denda', 'paymentMethod', 'settledBy', 'createdBy']);
 
         return view('petugas.struk', compact('penyewaan'));
